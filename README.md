@@ -22,8 +22,8 @@ flowchart LR
     H --> I["Next.js dashboard<br/>reads the JSON, computes nothing"]
 ```
 
-The dashboard is a renderer. Every number it shows was written by the Python
-run, so the page and the model can never disagree.
+The dashboard only displays results. Every number it shows is written by the
+Python run, so the page and the model stay in step.
 
 ## Pipeline
 
