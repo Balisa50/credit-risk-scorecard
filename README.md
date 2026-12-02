@@ -3,7 +3,7 @@
 [![CI](https://github.com/Balisa50/credit-risk-scorecard/actions/workflows/ci.yml/badge.svg)](https://github.com/Balisa50/credit-risk-scorecard/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Basel II-compliant credit scorecard for West African microfinance. Logistic regression with WoE encoding, built on 12,000 synthetic loans calibrated to microfinance risk profiles in the region.
+A credit scorecard following the Basel II approach, for West African microfinance. Logistic regression with WoE encoding, built on 12,000 synthetic loans calibrated to microfinance risk profiles in the region.
 
 Why build this: most credit risk tooling assumes the data and risk distribution of mature Western markets. West African microfinance has different risk drivers - mobile money usage, agricultural income seasonality, informal employment - so the feature importance looks different.
 
@@ -30,7 +30,7 @@ run, so the page and the model can never disagree.
 1. **Data cleaning** - handle informal income fields, missing collateral data, outlier capping at 1st/99th percentile
 2. **WoE/IV feature selection** - bins continuous variables, calculates Information Value per feature. Drops anything below IV 0.02
 3. **Logistic regression** - fit on WoE-transformed features, convert coefficients to Basel II integer scorecard points (PDO = 20, base score = 600)
-4. **Validation** - Gini 0.29, KS 0.23 on the time-based holdout. PSI 0.008 across validation windows (stable)
+4. **Validation** - Gini 0.27, KS 0.21 on the time-based holdout, below the usual production thresholds (see the table below). PSI 0.002 between early and late vintages
 5. **Stress testing** - shift default rate +50% (economic stress), +100% (severe), shift feature distributions, re-score the book
 
 ## Stack
@@ -103,7 +103,7 @@ These check that the WoE bins account for every row, that WoE is the log ratio
 of the two distributions, that no information value component can come out
 negative, and that a predictive feature outscores pure noise.
 
-The one worth reading is `test_doubling_the_odds_moves_the_score_by_exactly_pdo`.
+The most important test is `test_doubling_the_odds_moves_the_score_by_exactly_pdo`.
 That is the defining property of a points scorecard: the score is affine in the
 log-odds with slope `-PDO / ln 2`, so moving the linear predictor by exactly
 `ln 2` has to move the score by exactly 20 points and by nothing else. A broken
@@ -142,10 +142,10 @@ clear the IV 0.02 cut and none reaches Strong. The best is `dti_ratio` at IV
 0.105; the ten selected features sum to roughly 0.59 IV. A scorecard cannot
 separate better than its features do.
 
-The stability and explainability layers are the parts worth reading here: the
+The more useful findings are in the stability and explainability layers: the
 WoE bins, the coefficient-to-points conversion, and the fact that PSI reports
 Stable while the realised default rate moves from 12.3% to 15.9% across the
-vintages. That gap is the point. PSI measures the score distribution, not the
+vintages. PSI measures the score distribution, not the
 outcome, and a book can drift in risk without drifting in score.
 
 ## Live
